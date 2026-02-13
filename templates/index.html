@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Diagnostics | Neural Network</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Breast Cancer Diagnostics</h1>
+        <p class="subtitle">State-of-the-art ANN system for pattern recognition in cellular data.</p>
+
+        <form id="predictionForm" class="prediction-form">
+            {% for col in columns %}
+            <div class="input-group">
+                <label for="{{ col }}">{{ col.replace('_', ' ') }}</label>
+                <input type="number" step="any" name="{{ col }}" id="{{ col }}" placeholder="Enter value" required>
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-predict">Analyze Patterns</button>
+        </form>
+
+        <div id="resultCard" class="result-card">
+            <h2 class="result-title">Diagnostic Result</h2>
+            <div id="resultValue" class="result-value"></div>
+            <p id="resultConfidence" class="result-confidence"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultCard = document.getElementById('resultCard');
+            const resultValue = document.getElementById('resultValue');
+            const resultConfidence = document.getElementById('resultConfidence');
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+
+                resultCard.style.display = 'block';
+                resultValue.innerText = data.result;
+                resultValue.className = 'result-value ' + data.result.toLowerCase();
+                resultConfidence.innerText = `Statistical Confidence: ${data.confidence}`;
+                
+                resultCard.scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred during diagnostic analysis.');
+            }
+        });
+    </script>
+</body>
+</html>
